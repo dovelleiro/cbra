@@ -1,4 +1,4 @@
-#!/usr/bin/env nextflow-entry workflow_a 
+#!/usr/bin/env nextflow
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     dovelleiro/cbra
@@ -13,7 +13,7 @@
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
 
-include { CBRA  } from './workflows/cbra'
+include { CBRA                    } from './workflows/cbra'
 include { PIPELINE_INITIALISATION } from './subworkflows/local/utils_nfcore_cbra_pipeline'
 include { PIPELINE_COMPLETION     } from './subworkflows/local/utils_nfcore_cbra_pipeline'
 include { getGenomeAttribute      } from './subworkflows/local/utils_nfcore_cbra_pipeline'
@@ -24,9 +24,6 @@ include { getGenomeAttribute      } from './subworkflows/local/utils_nfcore_cbra
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
 
-// TODO nf-core: Remove this line if you don't need a FASTA file
-//   This is an example of how to use getGenomeAttribute() to fetch parameters
-//   from igenomes.config using `--genome`
 params.fasta = getGenomeAttribute('fasta')
 
 /*
@@ -35,29 +32,24 @@ params.fasta = getGenomeAttribute('fasta')
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
 
-//
-// WORKFLOW: Run main analysis pipeline depending on type of input
-//
-workflow cbra_test {
+workflow CBRA_PIPELINE {
 
     take:
     samplesheet // channel: samplesheet read in from --input
 
     main:
-
-    //
-    // WORKFLOW: Run pipeline
-    //
     CBRA (
         samplesheet,
         params.multiqc_config,
         params.multiqc_logo,
         params.multiqc_methods_description,
-        params.outdir,
+        params.outdir
     )
+
     emit:
     multiqc_report = CBRA.out.multiqc_report // channel: /path/to/multiqc_report.html
 }
+
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     RUN MAIN WORKFLOW
@@ -67,9 +59,6 @@ workflow cbra_test {
 workflow {
 
     main:
-    //
-    // SUBWORKFLOW: Run initialisation tasks
-    //
     PIPELINE_INITIALISATION (
         params.version,
         params.validate_params,
@@ -82,22 +71,17 @@ workflow {
         params.show_hidden
     )
 
-    //
-    // WORKFLOW: Run main workflow
-    //
-    cbra_test (
+    CBRA_PIPELINE (
         PIPELINE_INITIALISATION.out.samplesheet
     )
-    //
-    // SUBWORKFLOW: Run completion tasks
-    //
+
     PIPELINE_COMPLETION (
         params.email,
         params.email_on_fail,
         params.plaintext_email,
         params.outdir,
         params.monochrome_logs,
-        CBRA.out.multiqc_report
+        CBRA_PIPELINE.out.multiqc_report
     )
 }
 
