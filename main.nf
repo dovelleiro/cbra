@@ -1,4 +1,4 @@
-#!/usr/bin/env nextflow
+#!/usr/bin/env nextflow-entry workflow_a 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     dovelleiro/cbra
@@ -38,7 +38,7 @@ params.fasta = getGenomeAttribute('fasta')
 //
 // WORKFLOW: Run main analysis pipeline depending on type of input
 //
-workflow DOVELLEIRO_CBRA {
+workflow cbra_test {
 
     take:
     samplesheet // channel: samplesheet read in from --input
@@ -85,7 +85,7 @@ workflow {
     //
     // WORKFLOW: Run main workflow
     //
-    DOVELLEIRO_CBRA (
+    cbra_test (
         PIPELINE_INITIALISATION.out.samplesheet
     )
     //
@@ -97,7 +97,7 @@ workflow {
         params.plaintext_email,
         params.outdir,
         params.monochrome_logs,
-        DOVELLEIRO_CBRA.out.multiqc_report
+        CBRA.out.multiqc_report
     )
 }
 
